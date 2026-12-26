@@ -218,7 +218,10 @@ body.toast-site{color-scheme:light;font:450 16px/1.9 ToastVazir,Tahoma,sans-seri
 .tbs .tb-tool,.tbs .tb-bread{display:inline-flex;align-items:center;justify-content:center;background:#fff;box-shadow:var(--small-shadow);border:1px solid var(--line);border-radius:50%;width:43px;height:43px;transition:.2s}
 .tbs .tb-tool:disabled{opacity:.47}
 .tbs .tb-tool[aria-pressed=true]{color:white;background:var(--hot);border-color:var(--hot)}
-.tbs .tb-bread{position:absolute;left:clamp(0px,calc(19% - 120px),10%);bottom:18%;width:auto;padding:6px 11px;gap:7px;border-radius:30px;font-size:13px;font-weight:750;z-index:1}
+.tbs .tb-selectors{position:absolute;left:clamp(0px,calc(19% - 120px),10%);bottom:18%;display:grid;gap:6px;z-index:1}
+ .tbs .tb-patty-stack{display:flex;flex-direction:column-reverse;align-items:center;justify-content:center;gap:2px;flex:none;width:34px;height:25px}
+ .tbs .tb-bread .tb-patty-stack img:not(:only-child){width:100%;height:7px;flex:none}
+ .tbs .tb-bread{width:100%;white-space:nowrap;padding:6px 11px;gap:7px;border-radius:30px;font-size:13px;font-weight:750;z-index:1}
 .tbs .tb-bread img{width:34px;height:25px;object-fit:contain}
 .tbs .tb-bread svg{width:14px;height:14px}
 .tbs .tb-caption{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0 2px;margin:4px 0 12px;gap:2px}
@@ -296,7 +299,7 @@ body.toast-site{color-scheme:light;font:450 16px/1.9 ToastVazir,Tahoma,sans-seri
  .tbs .tb-thumb{height:50px;margin-bottom:4px}
  .tbs .tb-item.tb-sauce img{height:48px}
  .tbs .tb-tools{right:1%;gap:8px}
- .tbs .tb-bread{left:0;bottom:0}
+ .tbs .tb-selectors{left:0;bottom:0}
  .tbs .tb-bar{min-height:55px}
  .tbs .tb-qty button{width:36px}
  .tbs .tb-add{font-size:16px;padding-inline:19px}
@@ -314,7 +317,9 @@ body.toast-site{color-scheme:light;font:450 16px/1.9 ToastVazir,Tahoma,sans-seri
  .tbs .tb-tool{width:35px;height:35px}
  .tbs .tb-tool svg{width:17px;height:17px}
  .tbs .tb-bread{height:32px;padding:3px 7px;gap:4px;font-size:11px}
- .tbs .tb-bread img{width:24px;height:18px}
+ .tbs .tb-bread img,.tbs .tb-patty-stack{width:24px;height:18px}
+  .tbs .tb-bread .tb-patty-stack img:not(:only-child){height:5px}
+  .tbs .tb-patty-stack{gap:1px}
  .tbs .tb-bread svg{width:12px;height:12px}
  .tbs .tb-caption{margin:6px 0 8px}
  .tbs .tb-caption h2{font-size:15px}
@@ -350,7 +355,7 @@ body.toast-site{color-scheme:light;font:450 16px/1.9 ToastVazir,Tahoma,sans-seri
  .tbs .tb-add span svg{display:none}
  .tbs .tb-meat{padding:4px 10px}
  .tbs .tb-qty button{width:29px}
- .tbs .tb-bread img{display:none}
+ .tbs .tb-bread img,.tbs .tb-patty-stack{display:none}
 }
 @media(prefers-reduced-motion:reduce){.tbs *{animation:none!important;transition:none!important}}
 
@@ -442,7 +447,7 @@ body.toast-site{color-scheme:light;font:450 16px/1.9 ToastVazir,Tahoma,sans-seri
  .tbs .layout-open .tb-panel{grid-column:2;grid-row:3/5;margin:14px 0}
  .tbs .layout-open .tb-stage{grid-column:1;grid-row:3;height:clamp(350px,46svh,460px)}
  .tbs .layout-open .tb-edit{grid-column:1;grid-row:4}
- .tbs .layout-open .tb-bread{left:0;bottom:1%}
+ .tbs .layout-open .tb-selectors{left:0;bottom:1%}
  .tbs .layout-open .tb-tools{right:0}
  .tbs .layout-open .tb-list{max-height:clamp(250px,34svh,345px)}
 }
@@ -516,9 +521,7 @@ html[data-theme=dark] .tbs .tb-dialog{background:#404147;box-shadow:0 16px 80px 
 html[data-theme=dark] .tbs textarea{background:#2a2b2f}
 
 
-.tbs .tb-double{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;padding:5px 14px;min-height:44px;border:1px solid var(--line);border-radius:24px;background:var(--foam);color:var(--ink);font-size:13px;font-weight:750}
-.tbs .tb-double img{width:42px;height:28px;object-fit:contain}
-.tbs .tb-double svg{width:16px;height:16px}
+
 .tbs .tb-no-patty{grid-column:1/-1;min-height:44px}
 .tbs .tb-patty-slot{border:1px solid var(--line);border-radius:16px;margin:12px 0 0;padding:10px;min-width:0}
 .tbs .tb-dialog:has(.tb-patty-slot){scrollbar-width:none;border-radius:24px}
@@ -709,11 +712,14 @@ function mount(root){
  const card=k=>`<button type="button" class="tb-item${sauce(k)?' tb-sauce':''}" data-id="${k}" aria-label="${label(k)}، ${esc(opts[k].price?num(opts[k].price)+' '+cfg.currency:'رایگان')}"><i></i><span class="tb-thumb">${img(k)}</span><strong>${label(k)}</strong><small>${price(k)}</small></button>`;
  root.innerHTML=`<div class="tb-wrap">
   <div class="tb-head"><h1>${esc(cfg.name)}</h1></div>
-  <button type="button" class="tb-double" aria-haspopup="dialog"></button>
+
   <div class="tb-stage"><div class="tb-tools">${tool('layers','باز و بسته کردن لایه‌ها')}${tool('undo','یک مرحله به عقب')}${tool('reset','بازنشانی برگر')}</div>
    <div class="tb-sky" aria-hidden="true"><svg viewBox="0 0 600 360" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M119 85l-22-9m41-11-16-22m-7 67-31 2M471 228l23 4m-29 13 26 16m-40-1 10 22"/><path stroke-width="3" d="m418 40 4 10 11 3-11 4-4 11-4-11-10-4 10-3ZM95 237l3 7 8 3-8 3-3 8-3-8-8-3 8-3Z"/></svg></div>
    <canvas class="tb-food" width="1180" height="960" role="img"></canvas>
-   <button type="button" class="tb-bread" aria-label="تغییر نان"></button>
+   <div class="tb-selectors">
+     <button type="button" class="tb-bread tb-double" aria-haspopup="dialog"></button>
+     <button type="button" class="tb-bread" aria-label="تغییر نان"></button>
+    </div>
    <span class="tb-hover" hidden></span>
   </div>
   <button type="button" class="tb-edit">${icon('layers')}<span></span>${icon('down')}</button>
@@ -795,13 +801,13 @@ function mount(root){
   if(double){
    const patties=extraPattyIndices().map(i=>state.layers[i].k);
    const title=['یک پتی','برگر دوبل','برگر سه‌تایی'][patties.length];
-   double.innerHTML=[state.layers[baseIndex()].k,...patties].map(img).join('')+`<span>انتخاب پتی · ${title}</span>`+icon('down');
+   double.innerHTML=`<span class="tb-patty-stack" aria-hidden="true">${[state.layers[baseIndex()].k,...patties].map(img).join('')}</span><span>${title}</span>`+icon('down');
   }
   all('[data-id]').forEach(btn=>{
    const k=btn.dataset.id,n=sauce(k)?Number(active.has(k)):countOf(k);
    btn.setAttribute('aria-pressed',String(!!n));const dot=btn.querySelector('i');if(dot)dot.innerHTML=n>1?num(n):icon(n?'check':'plus');
   });
-  const bread=state.layers[top()].k,bun=$('.tb-bread');
+  const bread=state.layers[top()].k,bun=$('.tb-bread:not(.tb-double)');
   if(bun.dataset.key!==bread){
    bun.dataset.key=bread;bun.innerHTML=img(bread)+`<span>${label(bread)}</span>`+(group('bread').length>1?icon('down'):'');bun.disabled=group('bread').length<2;
    bun.setAttribute('aria-label',view.label(bread)+'، انتخاب نان');
@@ -823,7 +829,7 @@ function mount(root){
  }
  dialog.addEventListener('close',()=>{if(!dialog.open)dialog.replaceChildren()});
  dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY>r.bottom||e.clientY<r.top)dialog.close()}});
- $('.tb-bread').onclick=()=>{
+ $('.tb-bread:not(.tb-double)').onclick=()=>{
   if(busy||drag)return;
   popup('انتخاب نان',`<div class="tb-buns">${group('bread').map(card).join('')}</div>`);update();
   all('dialog [data-id]').forEach(b=>b.onclick=()=>{dialog.close();replace(top(),b.dataset.id)});
